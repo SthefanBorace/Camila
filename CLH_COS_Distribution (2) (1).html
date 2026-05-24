@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLH · Creative Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#050025;
+  --navy-2:#0a0533;
+  --navy-3:#120a45;
+  --white:#ffffff;
+  --off:#f5f5f7;
+  --mute:#a0a0b8;
+  --mute-2:#6b6b85;
+  --line:rgba(255,255,255,0.08);
+  --line-2:rgba(255,255,255,0.14);
+  --line-3:rgba(255,255,255,0.22);
+  --glass:rgba(255,255,255,0.025);
+  --glass-2:rgba(255,255,255,0.05);
+  --glass-3:rgba(255,255,255,0.08);
+  --gold:#d4af37;
+  --gold-soft:#e8c875;
+  --success:#7dd87d;
+  --warn:#f5a623;
+  --danger:#ff6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html,body{background:var(--navy);font-family:'Inter',-apple-system,system-ui,sans-serif;color:var(--white);min-height:100vh}
+body{padding:32px 20px}
+
+.deck{
+  max-width:1040px;margin:0 auto;
+  background:var(--navy);
+  border-radius:24px;
+  border:1px solid var(--line-2);
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,0.5);
+}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 32px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{font-size:18px;font-weight:800;letter-spacing:-0.02em}
+.brand-divider{width:1px;height:18px;background:var(--line-2)}
+.brand-sub{font-size:11px;color:var(--mute);font-weight:400;letter-spacing:0.06em;text-transform:uppercase}
+.meta{display:flex;align-items:center;gap:16px;font-size:11px;color:var(--mute);letter-spacing:0.04em}
+.meta-item{display:flex;align-items:center;gap:6px}
+.meta-dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+/* NAV */
+.nav{
+  display:flex;gap:0;padding:0 32px;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.tab{
+  padding:14px 0;margin-right:28px;
+  font-size:12px;font-weight:500;color:var(--mute);
+  cursor:pointer;border:none;background:transparent;
+  white-space:nowrap;transition:all 0.2s;letter-spacing:0.02em;
+  position:relative;
+}
+.tab:hover{color:var(--white)}
+.tab.a{color:var(--white)}
+.tab.a::after{
+  content:'';position:absolute;left:0;right:0;bottom:-1px;
+  height:1px;background:var(--white);
+}
+.tab-num{font-size:10px;color:var(--mute-2);margin-right:6px;font-weight:400}
+.tab.a .tab-num{color:var(--white)}
+
+.body{padding:48px 56px 56px;min-height:620px}
+
+/* SLIDE HEAD */
+.slide-head{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.slide-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:500;letter-spacing:0.16em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:14px;
+}
+.slide-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+.slide-title{
+  font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-0.02em;
+  margin-bottom:12px;
+}
+.slide-subtitle{
+  font-size:15px;color:var(--mute);line-height:1.55;font-weight:400;
+  max-width:720px;
+}
+
+.section-label{
+  font-size:10px;font-weight:600;letter-spacing:0.16em;
+  color:var(--mute);text-transform:uppercase;margin-bottom:16px;
+}
+.body-text{font-size:13.5px;line-height:1.6;color:var(--mute);font-weight:400}
+
+/* COVER */
+.cover{padding:24px 0}
+.cover-eyebrow{
+  font-size:11px;font-weight:600;letter-spacing:0.2em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:32px;
+}
+.cover-title{
+  font-size:54px;font-weight:800;line-height:1.05;letter-spacing:-0.03em;
+  margin-bottom:24px;
+}
+.cover-title em{font-style:normal;color:var(--mute);font-weight:300}
+.cover-subtitle{
+  font-size:18px;color:var(--mute);line-height:1.55;font-weight:400;
+  max-width:640px;margin-bottom:40px;
+}
+.method-badge{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:14px 22px;border:1px solid var(--gold);
+  border-radius:99px;background:rgba(212,175,55,0.06);
+  margin-bottom:40px;
+}
+.method-badge-label{
+  font-size:10px;font-weight:600;letter-spacing:0.18em;
+  color:var(--gold);text-transform:uppercase;
+}
+.method-badge-divider{width:1px;height:14px;background:rgba(212,175,55,0.4)}
+.method-badge-name{font-size:14px;font-weight:600;letter-spacing:-0.01em}
+.cover-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border-top:1px solid var(--line-2);padding-top:32px;
+}
+.cover-stat{padding-right:24px;border-right:1px solid var(--line)}
+.cover-stat:last-child{border-right:none}
+.cover-stat-num{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px}
+.cover-stat-lbl{font-size:11px;color:var(--mute);letter-spacing:0.06em;text-transform:uppercase}
+
+/* ECOSYSTEM */
+.eco-map{
+  display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px;margin-bottom:24px;
+}
+.eco-col{display:flex;flex-direction:column;gap:12px}
+.eco-node{
+  padding:18px 20px;border:1px solid var(--line-2);border-radius:12px;
+  background:var(--glass);transition:all 0.25s;
+}
+.eco-node:hover{background:var(--glass-2);border-color:var(--line-3);transform:translateY(-1px)}
+.eco-node.primary{
+  border-color:rgba(212,175,55,0.4);
+  background:linear-gradient(135deg,rgba(212,175,55,0.06),rgba(212,175,55,0.01));
+}
+.eco-node.center{
+  flex:1;
+  background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01));
+  border-color:var(--line-3);
+}
+.eco-icon{font-size:20px;margin-bottom:10px;opacity:0.9}
+.eco-name{font-size:14px;font-weight:600;margin-bottom:4px;letter-spacing:-0.01em}
+.eco-desc{font-size:12px;color:var(--mute);line-height:1.45;margin-bottom:10px}
+.eco-meta{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:500;color:var(--mute);
+  letter-spacing:0.06em;text-transform:uppercase;
+}
+.eco-meta-dot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.eco-arrow{text-align:center;padding:8px 0;font-size:10px;color:var(--mute-2);letter-spacing:0.1em}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{
+  font-size:10px;padding:4px 10px;
+  border:1px solid var(--line-2);border-radius:99px;
+  color:var(--white);background:rgba(255,255,255,0.02);
+  letter-spacing:0.02em;font-weight:500;
+}
+
+/* CARDS */
+.col-card{padding:24px 26px;border:1px solid var(--line-2);border-radius:14px;background:var(--glass)}
+.col-card-label{
+  font-size:10px;font-weight:600;letter-spacing:0.16em;
+  text-transform:uppercase;margin-bottom:14px;color:var(--mute);
+}
+
+/* ROLES TABLE */
+.role-table{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line-2);border-radius:14px;overflow:hidden}
+.role-row{
+  display:grid;grid-template-columns:220px 1fr 80px;gap:0;
+  padding:22px 24px;background:var(--navy);align-items:start;
+}
+.role-row.featured{background:linear-gradient(135deg,rgba(212,175,55,0.04),rgba(212,175,55,0.01))}
+.role-name{font-size:14px;font-weight:600;letter-spacing:-0.01em}
+.role-name-sub{font-size:11px;color:var(--mute);font-weight:400;margin-top:2px;letter-spacing:0.02em}
+.role-desc{font-size:13px;color:var(--mute);line-height:1.6;padding:0 24px}
+.role-desc strong{color:var(--white);font-weight:500}
+.role-ownership{
+  margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2);
+  font-size:11.5px;color:var(--gold-soft);line-height:1.55;
+  font-style:italic;
+}
+.role-ownership::before{
+  content:'OWNERSHIP · ';font-size:10px;font-weight:700;letter-spacing:0.12em;
+  color:var(--gold);text-transform:uppercase;font-style:normal;
+}
+.role-count{font-size:11px;font-weight:600;color:var(--gold);text-align:right;letter-spacing:0.04em;padding-top:2px}
+
+/* PODS */
+.pod-stages{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  border:1px solid var(--line-2);border-radius:14px;overflow:hidden;
+  margin-bottom:32px;
+}
+.pod-stage{
+  padding:24px 20px;border-right:1px solid var(--line);
+  background:var(--glass);position:relative;
+}
+.pod-stage:last-child{border-right:none}
+.pod-stage-num{font-size:36px;font-weight:200;color:var(--gold);letter-spacing:-0.04em;margin-bottom:10px;line-height:1}
+.pod-stage-name{font-size:13px;font-weight:600;margin-bottom:4px}
+.pod-stage-desc{font-size:11px;color:var(--mute);line-height:1.5}
+
+/* POD TEMPLATES — COPY/PASTE READY */
+.pod-templates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.pod-tmpl{
+  padding:18px 20px;border:1px solid var(--line-2);border-radius:12px;
+  background:var(--glass);position:relative;transition:all 0.2s;
+}
+.pod-tmpl:hover{background:var(--glass-2)}
+.pod-tmpl-cat{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:9px;font-weight:600;letter-spacing:0.12em;
+  color:var(--mute);text-transform:uppercase;margin-bottom:10px;
+}
+.pod-tmpl-cat.active{color:var(--gold)}
+.pod-tmpl-name{
+  font-size:14px;font-weight:600;margin-bottom:6px;letter-spacing:-0.01em;
+  font-family:'Inter',monospace;display:flex;align-items:center;gap:8px;
+}
+.pod-tmpl-format{
+  font-size:11px;color:var(--mute);font-family:monospace;
+  background:rgba(255,255,255,0.04);padding:8px 10px;border-radius:6px;
+  border:1px solid var(--line);margin-top:10px;line-height:1.5;
+  display:block;cursor:pointer;transition:all 0.2s;
+  word-break:break-all;
+}
+.pod-tmpl-format:hover{background:rgba(255,255,255,0.08);border-color:var(--gold)}
+.pod-tmpl-roles{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.copy-hint{
+  font-size:9px;color:var(--mute-2);letter-spacing:0.1em;
+  text-transform:uppercase;margin-top:6px;
+}
+
+/* FLOW MAP — circular/converging */
+.flow-map{
+  position:relative;
+  padding:32px;
+  border:1px solid var(--line-2);border-radius:16px;
+  background:radial-gradient(ellipse at center,rgba(212,175,55,0.04),transparent 70%);
+  margin-bottom:24px;
+}
+.flow-stage-block{
+  display:grid;grid-template-columns:140px 1fr;gap:24px;
+  padding:20px 0;border-bottom:1px solid var(--line);
+}
+.flow-stage-block:last-child{border-bottom:none}
+.flow-stage-label{
+  font-size:10px;font-weight:700;letter-spacing:0.16em;
+  color:var(--gold);text-transform:uppercase;padding-top:4px;
+  position:relative;
+}
+.flow-stage-label::before{
+  content:'';position:absolute;left:-32px;top:8px;
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+}
+.flow-stage-content{}
+.flow-stage-title{font-size:16px;font-weight:600;margin-bottom:8px;letter-spacing:-0.01em}
+.flow-stage-desc{font-size:13px;color:var(--mute);line-height:1.6;margin-bottom:12px}
+.flow-stage-actors{display:flex;flex-wrap:wrap;gap:6px}
+
+.flow-arrow{
+  text-align:center;padding:8px 0;font-size:18px;
+  color:var(--gold);opacity:0.5;
+}
+
+.converge-box{
+  margin-top:24px;padding:28px 32px;
+  border:1px solid var(--gold);border-radius:14px;
+  background:linear-gradient(135deg,rgba(212,175,55,0.08),rgba(212,175,55,0.02));
+  text-align:center;
+}
+.converge-icon{font-size:24px;margin-bottom:12px}
+.converge-label{
+  font-size:10px;font-weight:700;letter-spacing:0.2em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:10px;
+}
+.converge-text{font-size:16px;font-weight:500;line-height:1.55;max-width:680px;margin:0 auto}
+.converge-text strong{color:var(--gold)}
+
+/* SERIES */
+.series-grid{display:flex;flex-direction:column;gap:24px}
+.series-section-label{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.series-section-label .label-text{
+  font-size:11px;font-weight:600;letter-spacing:0.14em;
+  color:var(--white);text-transform:uppercase;
+}
+.series-section-label .label-count{font-size:11px;color:var(--mute);font-weight:400}
+.series-section-label .label-line{flex:1;height:1px;background:var(--line)}
+
+.series-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.series-item{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;border:1px solid var(--line-2);border-radius:10px;
+  background:var(--glass);transition:all 0.2s;
+}
+.series-item:hover{background:var(--glass-2)}
+.series-item.proposed{border-style:dashed;opacity:0.85}
+.series-item.standalone{border-color:rgba(245,166,35,0.25);background:rgba(245,166,35,0.03)}
+.series-emoji{font-size:20px;width:32px;text-align:center;flex-shrink:0}
+.series-content{flex:1;min-width:0}
+.series-name{font-size:13px;font-weight:600;margin-bottom:3px;letter-spacing:-0.01em}
+.series-desc{font-size:11px;color:var(--mute);line-height:1.45}
+.series-tag{
+  font-size:9px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;flex-shrink:0;
+}
+.series-tag.active{background:rgba(125,216,125,0.12);color:var(--success)}
+.series-tag.prop{background:rgba(255,255,255,0.06);color:var(--mute)}
+.series-tag.solo{background:rgba(245,166,35,0.12);color:var(--warn)}
+
+/* COMMS */
+.comms-list{display:flex;flex-direction:column;gap:10px}
+.comm{
+  display:grid;grid-template-columns:50px 1fr 90px;gap:18px;
+  padding:18px 22px;border:1px solid var(--line-2);border-radius:12px;
+  background:var(--glass);align-items:center;transition:all 0.2s;
+}
+.comm:hover{background:var(--glass-2)}
+.comm-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:rgba(255,255,255,0.04);border:1px solid var(--line-2);
+}
+.comm-name{font-size:14px;font-weight:600;margin-bottom:3px;letter-spacing:-0.01em}
+.comm-desc{font-size:12px;color:var(--mute);line-height:1.5}
+.comm-tag{
+  font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--mute);text-align:right;
+}
+
+/* MOMENTUM */
+.momentum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.mom-card{padding:20px 22px;border:1px solid var(--line-2);border-radius:12px;background:var(--glass)}
+.mom-icon{font-size:18px;margin-bottom:10px;opacity:0.9}
+.mom-name{font-size:13px;font-weight:600;margin-bottom:4px;letter-spacing:-0.01em}
+.mom-desc{font-size:11px;color:var(--mute);line-height:1.5}
+
+/* COMMITMENT — interactive */
+.commit-intro{
+  padding:32px 36px;border:1px solid var(--gold);border-radius:14px;
+  background:linear-gradient(135deg,rgba(212,175,55,0.06),rgba(212,175,55,0.01));
+  margin-bottom:32px;
+}
+.commit-intro-label{
+  font-size:10px;font-weight:700;letter-spacing:0.2em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:14px;
+}
+.commit-intro-text{font-size:18px;font-weight:500;line-height:1.5;letter-spacing:-0.01em}
+
+.form-block{margin-bottom:24px}
+.form-label{
+  font-size:11px;font-weight:600;letter-spacing:0.12em;
+  color:var(--mute);text-transform:uppercase;margin-bottom:10px;
+}
+.form-input{
+  width:100%;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--line-2);
+  border-radius:10px;color:var(--white);
+  font-family:inherit;font-size:14px;
+  transition:all 0.2s;
+}
+.form-input:focus{outline:none;border-color:var(--gold);background:var(--glass-2)}
+.form-input::placeholder{color:var(--mute-2)}
+
+.role-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.role-pick{
+  padding:14px 16px;border:1px solid var(--line-2);border-radius:10px;
+  background:var(--glass);cursor:pointer;transition:all 0.2s;
+  text-align:left;
+}
+.role-pick:hover{background:var(--glass-2);border-color:var(--line-3)}
+.role-pick.selected{
+  border-color:var(--gold);
+  background:linear-gradient(135deg,rgba(212,175,55,0.1),rgba(212,175,55,0.02));
+}
+.role-pick-icon{font-size:16px;margin-bottom:6px;opacity:0.9}
+.role-pick-name{font-size:12px;font-weight:600;letter-spacing:-0.01em}
+.role-pick-sub{font-size:10px;color:var(--mute);margin-top:2px}
+
+.commit-output{
+  display:none;
+  margin-top:32px;padding:32px 36px;
+  border:1px solid var(--gold);border-radius:14px;
+  background:linear-gradient(135deg,rgba(212,175,55,0.06),rgba(212,175,55,0.01));
+}
+.commit-output.show{display:block;animation:fadeIn 0.4s ease-out}
+.commit-output-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(212,175,55,0.2);
+}
+.commit-output-title{
+  font-size:11px;font-weight:700;letter-spacing:0.16em;
+  color:var(--gold);text-transform:uppercase;
+}
+.commit-output-name{font-size:18px;font-weight:600;letter-spacing:-0.01em}
+.commit-output-role{font-size:13px;color:var(--mute);margin-top:4px}
+
+.task-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.task-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 14px;background:rgba(255,255,255,0.02);
+  border:1px solid var(--line-2);border-radius:8px;
+}
+.task-check{
+  width:16px;height:16px;border:1.5px solid var(--gold);border-radius:4px;
+  flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--gold);font-weight:700;
+}
+.task-text{font-size:13px;line-height:1.5;color:var(--white)}
+
+.commit-pledge{
+  padding:20px 24px;border-radius:10px;
+  background:rgba(212,175,55,0.08);border:1px dashed rgba(212,175,55,0.4);
+  font-size:14px;font-weight:500;line-height:1.55;font-style:italic;
+}
+.commit-pledge strong{color:var(--gold);font-style:normal}
+
+.commit-actions{display:flex;gap:10px;margin-top:20px}
+.btn{
+  padding:12px 20px;border-radius:8px;font-family:inherit;font-size:12px;
+  font-weight:600;letter-spacing:0.04em;cursor:pointer;transition:all 0.2s;
+  border:1px solid;
+}
+.btn-primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.btn-primary:hover{background:var(--gold-soft)}
+.btn-ghost{background:transparent;color:var(--white);border-color:var(--line-3)}
+.btn-ghost:hover{background:var(--glass-2)}
+
+/* PHILOSOPHY */
+.philosophy{padding:24px 28px;background:rgba(255,255,255,0.025);border:1px solid var(--line-2);border-radius:14px;margin-top:24px}
+.philosophy-label{
+  font-size:10px;font-weight:600;letter-spacing:0.16em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:10px;
+}
+.philosophy-text{font-size:14px;line-height:1.6;color:var(--mute)}
+.philosophy-text strong{color:var(--white);font-weight:500}
+
+/* BENEFITS */
+.ben-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:32px}
+.ben-card{
+  padding:24px 26px;border:1px solid var(--line-2);border-radius:14px;
+  background:var(--glass);transition:all 0.2s;
+}
+.ben-card:hover{background:var(--glass-2);border-color:var(--line-3)}
+.ben-icon{font-size:22px;margin-bottom:14px;opacity:0.9}
+.ben-name{font-size:15px;font-weight:600;margin-bottom:8px;letter-spacing:-0.01em}
+.ben-desc{font-size:13px;color:var(--mute);line-height:1.55}
+
+/* FOOTER */
+.slide-footer{
+  margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.slide-num{font-size:11px;color:var(--mute);letter-spacing:0.1em}
+.slide-confidential{font-size:10px;color:var(--mute-2);letter-spacing:0.14em;text-transform:uppercase}
+
+/* TAB CONTENT */
+.tc{display:none;animation:fadeIn 0.4s ease-out}
+.tc.a{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media (max-width:880px){
+  .body{padding:32px 28px}
+  .cover-title{font-size:38px}
+  .slide-title{font-size:24px}
+  .pod-templates,.series-list,.ben-grid{grid-template-columns:1fr}
+  .eco-map{grid-template-columns:1fr}
+  .pod-stages{grid-template-columns:1fr 1fr}
+  .momentum-grid,.role-picker{grid-template-columns:1fr 1fr}
+  .cover-stats{grid-template-columns:1fr 1fr;gap:24px}
+  .cover-stat{border-right:none;padding-right:0}
+  .role-row{grid-template-columns:1fr;gap:8px}
+  .role-desc{padding:0}
+  .role-count{text-align:left}
+  .flow-stage-block{grid-template-columns:1fr;gap:8px}
+  .flow-stage-label::before{display:none}
+  .comm{grid-template-columns:40px 1fr}
+  .comm-tag{display:none}
+}
+
+.copied-toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+  padding:12px 20px;background:var(--gold);color:var(--navy);
+  border-radius:8px;font-size:12px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity 0.2s;z-index:100;
+  letter-spacing:0.04em;
+}
+.copied-toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CLH</div>
+      <div class="brand-divider"></div>
+      <div class="brand-sub">Comunidad de Líderes Hispanoamericanos</div>
+    </div>
+    <div class="meta">
+      <div class="meta-item"><div class="meta-dot"></div>Creative Operating System</div>
+      <div class="meta-item">v1.0</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="tab a" onclick="g(0)"><span class="tab-num">01</span>Resumen</button>
+    <button class="tab" onclick="g(1)"><span class="tab-num">02</span>Ecosistema</button>
+    <button class="tab" onclick="g(2)"><span class="tab-num">03</span>Roles</button>
+    <button class="tab" onclick="g(3)"><span class="tab-num">04</span>Production Pods</button>
+    <button class="tab" onclick="g(4)"><span class="tab-num">05</span>Content Flow</button>
+    <button class="tab" onclick="g(5)"><span class="tab-num">06</span>Content Series</button>
+    <button class="tab" onclick="g(6)"><span class="tab-num">07</span>Comunicación</button>
+    <button class="tab" onclick="g(7)"><span class="tab-num">08</span>Momentum</button>
+    <button class="tab" onclick="g(8)"><span class="tab-num">09</span>Beneficios</button>
+    <button class="tab" onclick="g(9)"><span class="tab-num">10</span>Mi Compromiso</button>
+  </nav>
+
+  <div class="body">
+
+    <!-- 01 — RESUMEN -->
+    <div class="tc a">
+      <div class="cover">
+        <div class="cover-eyebrow">CLH Global · Bienvenida al Ecosistema · 2026</div>
+        <h1 class="cover-title">Creative Operating System<br><em>Cómo construimos contenido juntos en CLH.</em></h1>
+
+        <div class="method-badge">
+          <div class="method-badge-label">El método</div>
+          <div class="method-badge-divider"></div>
+          <div class="method-badge-name">Estructura &amp; Flujo</div>
+        </div>
+
+        <p class="cover-subtitle">No estamos construyendo un departamento de marketing tradicional. Estamos construyendo un ecosistema creativo autogestionado donde las ideas fluyen, las personas colaboran naturalmente y el contenido se produce de forma continua.</p>
+
+        <div class="cover-stats">
+          <div class="cover-stat"><div class="cover-stat-num">6</div><div class="cover-stat-lbl">Roles core</div></div>
+          <div class="cover-stat"><div class="cover-stat-num">4</div><div class="cover-stat-lbl">Fases del flujo</div></div>
+          <div class="cover-stat"><div class="cover-stat-num">10+</div><div class="cover-stat-lbl">Series y formatos</div></div>
+          <div class="cover-stat"><div class="cover-stat-num">∞</div><div class="cover-stat-lbl">Escalabilidad</div></div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div class="slide-num">01 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 02 — ECOSISTEMA -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Arquitectura del Sistema</div>
+        <h2 class="slide-title">El ecosistema en una vista.</h2>
+        <p class="slide-subtitle">Seis componentes funcionales orbitan alrededor del Content Courtyard — el corazón creativo donde nacen las ideas, se detectan los trends, y se co-crea contenido todos los días.</p>
+      </div>
+
+      <div class="eco-map">
+        <div class="eco-col">
+          <div class="eco-node primary">
+            <div class="eco-icon">◆</div>
+            <div class="eco-name">CORE</div>
+            <div class="eco-desc">Dirección creativa, visión de marca, prioridades estratégicas y validación final.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>Creative Director</div>
+          </div>
+          <div class="eco-node">
+            <div class="eco-icon">◇</div>
+            <div class="eco-name">Trend Hunters</div>
+            <div class="eco-desc">Cultura digital, hooks virales, referencias y relevancia cultural.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>2 personas</div>
+          </div>
+          <div class="eco-node">
+            <div class="eco-icon">◈</div>
+            <div class="eco-name">Content Operators</div>
+            <div class="eco-desc">Workflows, deadlines, assets, calendario y publicación.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>2 personas</div>
+          </div>
+        </div>
+
+        <div class="eco-col" style="justify-content:center">
+          <div class="eco-node center">
+            <div class="eco-icon">★</div>
+            <div class="eco-name" style="font-size:17px;margin-bottom:8px">Content Courtyard</div>
+            <div class="eco-desc" style="margin-bottom:14px">El corazón creativo del ecosistema. Un entorno colaborativo permanente donde coexisten todos los roles, fluyen las ideas y se valida lo que merece convertirse en POD.</div>
+            <div class="tag-row">
+              <span class="tag">Creatives</span>
+              <span class="tag">Editors</span>
+              <span class="tag">Strategists</span>
+              <span class="tag">Trend Hunters</span>
+              <span class="tag">Contributors</span>
+              <span class="tag">Hosts</span>
+            </div>
+          </div>
+          <div class="eco-arrow">↓ ideas validadas se convierten en PODs</div>
+        </div>
+
+        <div class="eco-col">
+          <div class="eco-node">
+            <div class="eco-icon">◉</div>
+            <div class="eco-name">Creative Leads</div>
+            <div class="eco-desc">Concepto, storytelling, guiones, calendario editorial.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>2–3 personas</div>
+          </div>
+          <div class="eco-node">
+            <div class="eco-icon">▣</div>
+            <div class="eco-name">Editors</div>
+            <div class="eco-desc">Edición, ritmo, coherencia visual, narrativa.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>3–5 personas</div>
+          </div>
+          <div class="eco-node">
+            <div class="eco-icon">▲</div>
+            <div class="eco-name">Production Pods</div>
+            <div class="eco-desc">Mini células temporales de ejecución por proyecto.</div>
+            <div class="eco-meta"><div class="eco-meta-dot"></div>Dinámicos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="philosophy">
+        <div class="philosophy-label">Filosofía de los roles</div>
+        <div class="philosophy-text">La estructura es flexible. Las personas no están encerradas en cargos rígidos. Una misma persona puede editar, proponer ideas, detectar trends y aparecer en contenido. <strong>Lo importante no es qué cargo tienes — es cómo contribuyes al ecosistema.</strong></div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">02 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 03 — ROLES (with ownership) -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Estructura de Equipo</div>
+        <h2 class="slide-title">Seis funciones. Un solo ecosistema.</h2>
+        <p class="slide-subtitle">Cada rol tiene un ownership claro — lo que realmente le pertenece, lo que no puede delegar, lo que define su compromiso con el sistema.</p>
+      </div>
+
+      <div class="role-table">
+
+        <div class="role-row">
+          <div>
+            <div class="role-name">◉ Creative Leads</div>
+            <div class="role-name-sub">Concepto · Guion · Calendario</div>
+          </div>
+          <div class="role-desc">
+            Conceptualizan contenido, escriben <strong>guiones</strong>, proponen y evolucionan series, y diseñan la <strong>estrategia editorial</strong> — qué se publica, cuándo se publica, y cómo se distribuye lo que ya tenemos en inventario para mantener cadencia constante.
+            <div class="role-ownership">El qué y el cuándo. Guiones, calendario editorial mensual/semanal, y uso estratégico del material existente para que nunca falte qué publicar.</div>
+          </div>
+          <div class="role-count">2–3</div>
+        </div>
+
+        <div class="role-row">
+          <div>
+            <div class="role-name">◇ Trend Hunters</div>
+            <div class="role-name-sub">Cultura · Referencias</div>
+          </div>
+          <div class="role-desc">
+            Monitorean TikTok, Reels y plataformas emergentes. Detectan trends, comparten referencias visuales y alimentan el Courtyard con inspiración fresca para mantener relevancia cultural.
+            <div class="role-ownership">Que CLH nunca se sienta atrasado culturalmente. Traer referencias antes de que sean obvias.</div>
+          </div>
+          <div class="role-count">2</div>
+        </div>
+
+        <div class="role-row">
+          <div>
+            <div class="role-name">▣ Editors</div>
+            <div class="role-name-sub">Producción visual · Coherencia</div>
+          </div>
+          <div class="role-desc">
+            Edición, ritmo, captions, motion, narrativa visual. <strong>Involucrados desde el guion y el material crudo</strong> — no solo al final. Conviven con la idea desde el día uno y se apoyan en el <strong>Marketing Toolkit</strong> (presets, plantillas, fonts, identidad visual) para mantener consistencia.
+            <div class="role-ownership">Congeniar todo lo que llega — guion, raw, referencias, brand kit — y entregar la pieza final con coherencia visual absoluta. La estética de CLH pasa por sus manos.</div>
+          </div>
+          <div class="role-count">3–5</div>
+        </div>
+
+        <div class="role-row">
+          <div>
+            <div class="role-name">◈ Content Operators</div>
+            <div class="role-name-sub">Operación · Publicación · Captions</div>
+          </div>
+          <div class="role-desc">
+            Crean los PODs, organizan workflows, mantienen deadlines y centralizan assets. Aterrizan junto con los Creative Leads <strong>qué se publica y cuándo</strong>, y ejecutan la <strong>publicación final en Meta Ads</strong> con sus captions correspondientes.
+            <div class="role-ownership">Que el sistema funcione sin caos. PODs operativos, deadlines respetados, calendario coordinado con Creative Leads, y la publicación final con caption en plataforma.</div>
+          </div>
+          <div class="role-count">2</div>
+        </div>
+
+        <div class="role-row">
+          <div>
+            <div class="role-name">◎ Contributors / Hosts</div>
+            <div class="role-name-sub">Base humana</div>
+          </div>
+          <div class="role-desc">
+            Personas que aparecen en contenido, muestran sus proyectos, cuentan historias y representan la comunidad. La cara visible de CLH.
+            <div class="role-ownership">Aparecer con autenticidad. Llevar la voz y la cultura de CLH al público.</div>
+          </div>
+          <div class="role-count">∞</div>
+        </div>
+
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">03 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 04 — PRODUCTION PODS -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Modelo Operativo</div>
+        <h2 class="slide-title">Production Pods.<br>La unidad mínima de ejecución.</h2>
+        <p class="slide-subtitle">Un POD es una mini célula temporal creada para ejecutar UNA pieza o serie específica. No es un departamento. No es jerárquico. No es permanente. Se crea, ejecuta, publica y se archiva.</p>
+      </div>
+
+      <div class="section-label">Anatomía de un POD</div>
+      <div class="pod-stages">
+        <div class="pod-stage">
+          <div class="pod-stage-num">01</div>
+          <div class="pod-stage-name">Se crea</div>
+          <div class="pod-stage-desc">Una idea validada en el Courtyard se convierte en POD con roles asignados.</div>
+        </div>
+        <div class="pod-stage">
+          <div class="pod-stage-num">02</div>
+          <div class="pod-stage-name">Se ejecuta</div>
+          <div class="pod-stage-desc">Los roles colaboran en sprint enfocado: concepto, captura, edición.</div>
+        </div>
+        <div class="pod-stage">
+          <div class="pod-stage-num">03</div>
+          <div class="pod-stage-name">Se publica</div>
+          <div class="pod-stage-desc">El contenido sale a los canales de distribución de CLH.</div>
+        </div>
+        <div class="pod-stage">
+          <div class="pod-stage-num">04</div>
+          <div class="pod-stage-name">Se archiva</div>
+          <div class="pod-stage-desc">El POD se cierra. Aprendizajes vuelven al Courtyard.</div>
+        </div>
+      </div>
+
+      <div class="section-label">Plantillas de nombres de POD · Listas para copiar/pegar</div>
+      <div class="body-text" style="margin-bottom:16px">Al crear un POD en WhatsApp, usa el formato: <code style="background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;font-size:12px">[emoji] POD · [serie] #[número] · [nombre]</code> — esto mantiene todos los grupos ordenados visualmente y facilita encontrarlos.</div>
+
+      <div class="pod-templates">
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat active">★ Series activa</div>
+          <div class="pod-tmpl-name">📚 Recomendaciones</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">📚 POD · Recomendaciones #03 · [Nombre]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Host</span><span class="tag">Operator</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat active">★ Series activa</div>
+          <div class="pod-tmpl-name">🌍 Historias de la Comunidad</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🌍 POD · Historias #02 · [Nombre]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Contributor</span><span class="tag">Operator</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Serie propuesta</div>
+          <div class="pod-tmpl-name">🛠 Build Logs</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🛠 POD · Build Log · [Proyecto]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Contributor</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Serie propuesta</div>
+          <div class="pod-tmpl-name">🚀 Founder Stories</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🚀 POD · Founder Story · [Nombre]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Host</span><span class="tag">Operator</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Serie propuesta</div>
+          <div class="pod-tmpl-name">🏆 Community Wins</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🏆 POD · Community Win · [Logro]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Operator</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Serie propuesta</div>
+          <div class="pod-tmpl-name">⚡ Hot Takes</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">⚡ POD · Hot Take · [Tema]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Host</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Standalone</div>
+          <div class="pod-tmpl-name">🗺 Países / Video único</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🗺 POD · Países · [País o tema]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Contributor</span><span class="tag">Operator</span>
+          </div>
+        </div>
+
+        <div class="pod-tmpl">
+          <div class="pod-tmpl-cat">Standalone</div>
+          <div class="pod-tmpl-name">🎯 Campaña / Experimento</div>
+          <div class="pod-tmpl-format" onclick="cp(this)">🎯 POD · [Nombre de campaña]</div>
+          <div class="copy-hint">Click para copiar</div>
+          <div class="pod-tmpl-roles">
+            <span class="tag">Creative Lead</span><span class="tag">Editor</span><span class="tag">Operator</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="philosophy">
+        <div class="philosophy-label">Por qué este modelo funciona</div>
+        <div class="philosophy-text">Los PODs producen <strong>claridad</strong> (todos saben qué se está haciendo), <strong>ownership</strong> (cada POD tiene dueños), <strong>foco</strong> (nada se mezcla con otros proyectos) y <strong>velocidad</strong> (sprints acotados). Son la pieza más importante del sistema operativo.</div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">04 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 05 — CONTENT FLOW (converging map, not sequence) -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Cómo Fluye el Trabajo</div>
+        <h2 class="slide-title">No es una línea. Es una convergencia.</h2>
+        <p class="slide-subtitle">Todo lo que pasa en el ecosistema converge en un solo lugar: el POD. El Courtyard es donde se piensa. El POD es donde se ejecuta. Cuando algo entra al POD, ya está definido — y solo queda hacerlo.</p>
+      </div>
+
+      <div class="flow-map">
+        <div class="flow-stage-block">
+          <div class="flow-stage-label">Fase 01 · Estrategia</div>
+          <div class="flow-stage-content">
+            <div class="flow-stage-title">Lo que pasa en el Courtyard</div>
+            <div class="flow-stage-desc">Aquí vive la conversación. Ideas, trends, referencias, propuestas de formato, calendario editorial, decisiones de qué publicar y cuándo. Es un espacio permanente, fluido y abierto. Nada se ejecuta aquí — todo se piensa, se valida y se afina.</div>
+            <div class="flow-stage-actors">
+              <span class="tag">Creative Director</span>
+              <span class="tag">Creative Leads</span>
+              <span class="tag">Trend Hunters</span>
+              <span class="tag">Editors</span>
+              <span class="tag">Operators</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-stage-block">
+          <div class="flow-stage-label">Fase 02 · Convergencia</div>
+          <div class="flow-stage-content">
+            <div class="flow-stage-title">Cuando una idea está lista</div>
+            <div class="flow-stage-desc">Creative Lead define el concepto y el guion. Trend Hunters aportaron referencias. CORE valida dirección. Operators agendan en el calendario. Cuando todo eso se alinea, la idea ya no es una idea — es un proyecto listo para nacer.</div>
+            <div class="flow-stage-actors">
+              <span class="tag">Concepto cerrado</span>
+              <span class="tag">Guion listo</span>
+              <span class="tag">Fecha de publicación</span>
+              <span class="tag">Roles asignados</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-stage-block">
+          <div class="flow-stage-label">Fase 03 · Ejecución</div>
+          <div class="flow-stage-content">
+            <div class="flow-stage-title">Se crea el POD</div>
+            <div class="flow-stage-desc">El Operator forma el grupo, agrega a quienes participan, y comunica la ejecución. Cada quien sabe exactamente qué le toca. Contributors entregan material raw. Editors transforman con contexto pleno. La conversación estratégica ya pasó — aquí solo se hace.</div>
+            <div class="flow-stage-actors">
+              <span class="tag">Operator crea el POD</span>
+              <span class="tag">Contributors graban</span>
+              <span class="tag">Editors editan</span>
+              <span class="tag">CORE valida final</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-arrow">↓</div>
+
+        <div class="flow-stage-block">
+          <div class="flow-stage-label">Fase 04 · Publicación</div>
+          <div class="flow-stage-content">
+            <div class="flow-stage-title">Sale al mundo</div>
+            <div class="flow-stage-desc">Operator publica en Meta Ads con caption final. El contenido vive. El POD se archiva. Los aprendizajes — qué funcionó, qué no, qué probar después — regresan al Courtyard y alimentan la siguiente ronda.</div>
+            <div class="flow-stage-actors">
+              <span class="tag">Operator publica</span>
+              <span class="tag">Feedback vuelve al Courtyard</span>
+              <span class="tag">POD se cierra</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="converge-box">
+        <div class="converge-icon">▲</div>
+        <div class="converge-label">El principio</div>
+        <div class="converge-text">El POD <strong>siempre es el paso final</strong>. Todo lo que se piensa, se discute, se valida — converge ahí. Lo que entra al POD ya está definido. El POD no es donde se decide. Es donde se <strong>ejecuta</strong>.</div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">05 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 06 — SERIES -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Portafolio de Contenido</div>
+        <h2 class="slide-title">Series, formatos y videos sueltos.</h2>
+        <p class="slide-subtitle">No todo el contenido tiene que pertenecer a una serie. Algunas piezas son independientes — videos sobre países, experimentos, campañas únicas, momentos especiales. Lo que importa es la coherencia, no la categorización forzada.</p>
+      </div>
+
+      <div class="series-grid">
+
+        <div>
+          <div class="series-section-label">
+            <span class="label-text">Series activas</span>
+            <span class="label-count">2 en operación</span>
+            <span class="label-line"></span>
+          </div>
+          <div class="series-list">
+            <div class="series-item">
+              <div class="series-emoji">📚</div>
+              <div class="series-content">
+                <div class="series-name">Recomendaciones</div>
+                <div class="series-desc">Libros, podcasts, herramientas, hábitos y aprendizajes que inspiran a los miembros.</div>
+              </div>
+              <span class="series-tag active">Activa</span>
+            </div>
+            <div class="series-item">
+              <div class="series-emoji">🌍</div>
+              <div class="series-content">
+                <div class="series-name">Historias de la Comunidad</div>
+                <div class="series-desc">Miembros cuentan quiénes son, cómo llegaron, qué construyen y qué los motiva.</div>
+              </div>
+              <span class="series-tag active">Activa</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="series-section-label">
+            <span class="label-text">Series propuestas</span>
+            <span class="label-count">8 a validar en el Courtyard</span>
+            <span class="label-line"></span>
+          </div>
+          <div class="series-list">
+            <div class="series-item proposed"><div class="series-emoji">🚀</div><div class="series-content"><div class="series-name">Founder Stories</div><div class="series-desc">El proceso real de los fundadores — cómo construyen, qué aprenden, qué fallan.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">⚡</div><div class="series-content"><div class="series-name">Hot Takes</div><div class="series-desc">Opiniones rápidas sobre AI, creatividad, internet culture y startups.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">🛠</div><div class="series-content"><div class="series-name">Build Logs</div><div class="series-desc">Behind the scenes de proyectos reales — procesos, avances, construcción.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">🏆</div><div class="series-content"><div class="series-name">Community Wins</div><div class="series-desc">Celebrar lanzamientos, logros, milestones y colaboraciones.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">🎙</div><div class="series-content"><div class="series-name">60 Seconds With…</div><div class="series-desc">Mini entrevistas rápidas con miembros activos de la comunidad.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">🧩</div><div class="series-content"><div class="series-name">Resource Drops</div><div class="series-desc">Apps, herramientas, workflows y recursos útiles para constructores.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">🎨</div><div class="series-content"><div class="series-name">Creative Breakdowns</div><div class="series-desc">Miembros explicando cómo diseñaron, editaron o construyeron algo.</div></div><span class="series-tag prop">Propuesta</span></div>
+            <div class="series-item proposed"><div class="series-emoji">📱</div><div class="series-content"><div class="series-name">Internet Finds</div><div class="series-desc">Trends, ideas y descubrimientos interesantes de internet culture.</div></div><span class="series-tag prop">Propuesta</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="series-section-label">
+            <span class="label-text">Videos independientes</span>
+            <span class="label-count">Sin compromiso de serie</span>
+            <span class="label-line"></span>
+          </div>
+          <div class="series-list">
+            <div class="series-item standalone">
+              <div class="series-emoji">🗺</div>
+              <div class="series-content">
+                <div class="series-name">Países</div>
+                <div class="series-desc">Piezas culturales sobre los países de la comunidad. No es una serie recurrente — son momentos específicos.</div>
+              </div>
+              <span class="series-tag solo">Standalone</span>
+            </div>
+            <div class="series-item standalone">
+              <div class="series-emoji">🎯</div>
+              <div class="series-content">
+                <div class="series-name">Campañas y experimentos</div>
+                <div class="series-desc">Cualquier pieza única que no necesita pertenecer a una serie. Si tiene sentido publicarse, se publica.</div>
+              </div>
+              <span class="series-tag solo">Standalone</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="philosophy">
+        <div class="philosophy-label">El criterio</div>
+        <div class="philosophy-text">Las series existen porque dan ritmo, expectativa y consistencia. Pero <strong>no todo necesita ser serie</strong>. Hay momentos, ideas o piezas que merecen vivir solas. La pregunta no es "¿a qué serie pertenece?" — la pregunta es <strong>"¿vale la pena publicarlo?"</strong></div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">06 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 07 — COMUNICACIÓN -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Arquitectura de Comunicación</div>
+        <h2 class="slide-title">Cuatro canales fijos. PODs temporales.</h2>
+        <p class="slide-subtitle">La meta no es agregar más grupos — es eliminar fricción. Cada canal tiene una función específica, una audiencia definida y un ciclo de vida claro.</p>
+      </div>
+
+      <div class="comms-list">
+        <div class="comm">
+          <div class="comm-icon">◆</div>
+          <div>
+            <div class="comm-name">CORE Chat</div>
+            <div class="comm-desc">Espacio de liderazgo y dirección. Prioridades, decisiones, alineación general.</div>
+          </div>
+          <div class="comm-tag">Privado</div>
+        </div>
+        <div class="comm">
+          <div class="comm-icon">★</div>
+          <div>
+            <div class="comm-name">Content Courtyard</div>
+            <div class="comm-desc">Espacio creativo principal. Brainstorming, trends, referencias, ideas, feedback, colaboración constante.</div>
+          </div>
+          <div class="comm-tag">Todos</div>
+        </div>
+        <div class="comm">
+          <div class="comm-icon">▣</div>
+          <div>
+            <div class="comm-name">Editors Hub</div>
+            <div class="comm-desc">Espacio técnico para editores. Workflows, técnicas, marketing toolkit, mejora continua.</div>
+          </div>
+          <div class="comm-tag">Editores</div>
+        </div>
+        <div class="comm">
+          <div class="comm-icon">▲</div>
+          <div>
+            <div class="comm-name">Production Pods</div>
+            <div class="comm-desc">Grupos temporales por proyecto. Se crean para ejecutar contenido específico. Al terminar se archivan.</div>
+          </div>
+          <div class="comm-tag">Temporal</div>
+        </div>
+      </div>
+
+      <div class="philosophy">
+        <div class="philosophy-label">Principio</div>
+        <div class="philosophy-text">Cada canal tiene una función específica. Nada se pierde en el ruido. Todo fluye hacia donde debe. <strong>La meta es eliminar fricción, no agregar más grupos.</strong></div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">07 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 08 — MOMENTUM -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Sistema de Activación</div>
+        <h2 class="slide-title">Mantener el ecosistema vivo, diariamente.</h2>
+        <p class="slide-subtitle">Las comunidades creativas mueren cuando nadie habla, nadie propone, todo depende de instrucciones o todo tarda demasiado. La solución no es esperar — es activar.</p>
+      </div>
+
+      <div class="section-label">Activadores del Courtyard</div>
+      <div class="momentum-grid">
+        <div class="mom-card"><div class="mom-icon">◇</div><div class="mom-name">Trend drops</div><div class="mom-desc">Referencias virales semanales que inspiran nuevos formatos.</div></div>
+        <div class="mom-card"><div class="mom-icon">◎</div><div class="mom-name">Prompts semanales</div><div class="mom-desc">Preguntas estratégicas que activan ideas y discusiones.</div></div>
+        <div class="mom-card"><div class="mom-icon">◈</div><div class="mom-name">Content challenges</div><div class="mom-desc">Retos creativos colaborativos con temas y deadlines.</div></div>
+        <div class="mom-card"><div class="mom-icon">▣</div><div class="mom-name">Format experiments</div><div class="mom-desc">Probar formatos nuevos sin compromiso, evaluar lo que funciona.</div></div>
+        <div class="mom-card"><div class="mom-icon">▲</div><div class="mom-name">Idea sprints</div><div class="mom-desc">Bursts cortos y enfocados de brainstorming en momentos clave.</div></div>
+        <div class="mom-card"><div class="mom-icon">★</div><div class="mom-name">Creator spotlights</div><div class="mom-desc">Destacar a miembros activos que aportan valor consistente.</div></div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">08 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 09 — BENEFICIOS -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Por Qué Funciona</div>
+        <h2 class="slide-title">Lo que este sistema desbloquea.</h2>
+        <p class="slide-subtitle">Ocho beneficios que justifican la inversión en estructura — y que cambian fundamentalmente cómo opera el contenido de CLH.</p>
+      </div>
+
+      <div class="ben-grid">
+        <div class="ben-card"><div class="ben-icon">◆</div><div class="ben-name">Distribuye ownership</div><div class="ben-desc">Cada POD tiene dueños claros. Nadie está esperando instrucciones — la iniciativa es estructural.</div></div>
+        <div class="ben-card"><div class="ben-icon">◇</div><div class="ben-name">Reduce fricción</div><div class="ben-desc">Roles flexibles, canales con propósito, workflows claros. Las cosas pasan rápido y sin caos.</div></div>
+        <div class="ben-card"><div class="ben-icon">▲</div><div class="ben-name">Elimina cuellos de botella</div><div class="ben-desc">El sistema no se traba porque una sola persona esté ocupada. Hay múltiples caminos abiertos.</div></div>
+        <div class="ben-card"><div class="ben-icon">★</div><div class="ben-name">Fomenta iniciativa</div><div class="ben-desc">Cualquier persona puede proponer una idea y verla materializarse en días.</div></div>
+        <div class="ben-card"><div class="ben-icon">◈</div><div class="ben-name">Acelera creatividad</div><div class="ben-desc">La idea y la edición conviven desde el día uno. No hay desconexión entre fases.</div></div>
+        <div class="ben-card"><div class="ben-icon">◉</div><div class="ben-name">Mejora colaboración</div><div class="ben-desc">Múltiples roles trabajan en simultáneo dentro de PODs enfocados.</div></div>
+        <div class="ben-card"><div class="ben-icon">▣</div><div class="ben-name">Es escalable</div><div class="ben-desc">Más personas significa más PODs en paralelo, sin colapsar la estructura.</div></div>
+        <div class="ben-card"><div class="ben-icon">◎</div><div class="ben-name">Genera movimiento solo</div><div class="ben-desc">El sistema produce momentum por sí mismo. No depende de empujarlo manualmente.</div></div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">09 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+    <!-- 10 — MI COMPROMISO (Interactive) -->
+    <div class="tc">
+      <div class="slide-head">
+        <div class="slide-eyebrow">Tu Lugar en el Ecosistema</div>
+        <h2 class="slide-title">Mi compromiso con CLH.</h2>
+        <p class="slide-subtitle">Si vas a formar parte del Creative Operating System, define cuál es tu rol y a qué te comprometes. Esto no es un contrato legal — es un compromiso con el sistema, con la comunidad y contigo mismo.</p>
+      </div>
+
+      <div class="commit-intro">
+        <div class="commit-intro-label">Tu palabra</div>
+        <div class="commit-intro-text">"Me comprometo a sostener mi ownership dentro del ecosistema de CLH, a contribuir con calidad, ritmo y criterio — y a participar de forma activa en el Courtyard."</div>
+      </div>
+
+      <div class="form-block">
+        <div class="form-label">Tu nombre</div>
+        <input class="form-input" id="userName" type="text" placeholder="Escribe tu nombre completo" oninput="updateOutput()">
+      </div>
+
+      <div class="form-block">
+        <div class="form-label">Selecciona tu rol</div>
+        <div class="role-picker">
+          <div class="role-pick" data-role="lead" onclick="pickRole('lead')">
+            <div class="role-pick-icon">◉</div>
+            <div class="role-pick-name">Creative Lead</div>
+            <div class="role-pick-sub">Concepto · Guion</div>
+          </div>
+          <div class="role-pick" data-role="trend" onclick="pickRole('trend')">
+            <div class="role-pick-icon">◇</div>
+            <div class="role-pick-name">Trend Hunter</div>
+            <div class="role-pick-sub">Cultura · Referencias</div>
+          </div>
+          <div class="role-pick" data-role="editor" onclick="pickRole('editor')">
+            <div class="role-pick-icon">▣</div>
+            <div class="role-pick-name">Editor</div>
+            <div class="role-pick-sub">Producción visual</div>
+          </div>
+          <div class="role-pick" data-role="operator" onclick="pickRole('operator')">
+            <div class="role-pick-icon">◈</div>
+            <div class="role-pick-name">Content Operator</div>
+            <div class="role-pick-sub">Operación · Publicación</div>
+          </div>
+          <div class="role-pick" data-role="contributor" onclick="pickRole('contributor')">
+            <div class="role-pick-icon">◎</div>
+            <div class="role-pick-name">Contributor / Host</div>
+            <div class="role-pick-sub">Base humana</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="commit-output" id="commitOutput">
+        <div class="commit-output-header">
+          <div>
+            <div class="commit-output-title">Compromiso firmado</div>
+            <div class="commit-output-name" id="outName">—</div>
+            <div class="commit-output-role" id="outRole">—</div>
+          </div>
+          <div style="font-size:24px;color:var(--gold)">◆</div>
+        </div>
+
+        <div class="section-label" style="color:var(--gold)">Mis tareas / ownership</div>
+        <div class="task-list" id="taskList"></div>
+
+        <div class="commit-pledge" id="pledgeText"></div>
+
+        <div class="commit-actions">
+          <button class="btn btn-primary" onclick="submitCommit()">Enviar mi compromiso</button>
+          <button class="btn btn-ghost" onclick="copyCommit()">Copiar texto</button>
+          <button class="btn btn-ghost" onclick="resetCommit()">Cambiar rol</button>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="slide-num">10 / 10</div>
+        <div class="slide-confidential">CLH Internal</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">Copiado</div>
+
+<script>
+const tabs=document.querySelectorAll('.tab');
+const slides=document.querySelectorAll('.tc');
+function g(i){
+  tabs.forEach(t=>t.classList.remove('a'));
+  slides.forEach(s=>s.classList.remove('a'));
+  tabs[i].classList.add('a');
+  slides[i].classList.add('a');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown',(e)=>{
+  if(document.activeElement.tagName==='INPUT')return;
+  const active=document.querySelector('.tab.a');
+  const idx=Array.from(tabs).indexOf(active);
+  if(e.key==='ArrowRight'&&idx<tabs.length-1)g(idx+1);
+  if(e.key==='ArrowLeft'&&idx>0)g(idx-1);
+});
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg||'Copiado';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+function cp(el){
+  const text=el.textContent.trim();
+  navigator.clipboard.writeText(text).then(()=>showToast('Copiado: '+text));
+}
+
+const roleData={
+  core:{
+    name:'CORE — Creative Director',
+    icon:'◆',
+    tasks:[
+      'Mantener la visión clara del ecosistema en todo momento',
+      'Validar dirección creativa y proteger la identidad de marca',
+      'Conectar a las personas correctas en los momentos correctos',
+      'Detectar cuellos de botella antes de que paralicen el sistema',
+      'Sostener el momentum del Courtyard'
+    ],
+    pledge:'<strong>Me comprometo a</strong> arquitectar y sostener el ecosistema de CLH — no a cargar manualmente toda la producción, sino a hacer que el sistema funcione por sí solo.'
+  },
+  lead:{
+    name:'Creative Lead — Concepto · Guion · Calendario',
+    icon:'◉',
+    tasks:[
+      'Conceptualizar contenido y desarrollar ideas hasta convertirlas en conceptos sólidos',
+      'Escribir guiones para las piezas asignadas',
+      'Diseñar el calendario editorial mensual y semanal',
+      'Distribuir estratégicamente el material en inventario para mantener cadencia constante',
+      'Proponer nuevas series y evolucionar formatos existentes'
+    ],
+    pledge:'<strong>Me comprometo a</strong> ser dueño del qué y del cuándo. A que CLH siempre tenga contenido listo, guiones claros, y un calendario que se mantenga vivo.'
+  },
+  trend:{
+    name:'Trend Hunter — Cultura · Referencias',
+    icon:'◇',
+    tasks:[
+      'Monitorear TikTok, Reels y plataformas emergentes constantemente',
+      'Detectar trends antes de que sean obvios',
+      'Compartir referencias visuales, hooks y sonidos relevantes al Courtyard',
+      'Alimentar al equipo creativo con inspiración fresca cada semana',
+      'Mantener relevancia cultural de la marca'
+    ],
+    pledge:'<strong>Me comprometo a</strong> que CLH nunca se sienta atrasado culturalmente. A traer lo que viene antes de que llegue.'
+  },
+  editor:{
+    name:'Editor — Producción visual · Coherencia',
+    icon:'▣',
+    tasks:[
+      'Involucrarme desde el guion y el material raw — no solo al final',
+      'Editar con ritmo, narrativa visual y motion design coherente',
+      'Apoyarme en el Marketing Toolkit (presets, plantillas, fonts) para mantener consistencia',
+      'Congeniar guion + raw + referencias + brand kit en una pieza final coherente',
+      'Asegurar que cada entrega refleje la identidad visual de CLH'
+    ],
+    pledge:'<strong>Me comprometo a</strong> congeniar todo lo que llega y entregar piezas con coherencia visual absoluta. La estética de CLH pasa por mis manos — y la voy a proteger.'
+  },
+  operator:{
+    name:'Content Operator — Operación · Publicación',
+    icon:'◈',
+    tasks:[
+      'Crear los PODs y organizar workflows con roles claros',
+      'Mantener deadlines respetados y centralizar assets',
+      'Aterrizar con Creative Leads qué se publica y cuándo',
+      'Ejecutar la publicación final en Meta Ads con sus captions',
+      'Mantener el orden operativo del ecosistema sin caos'
+    ],
+    pledge:'<strong>Me comprometo a</strong> que el sistema funcione sin caos. PODs operativos, deadlines respetados, y la publicación final saliendo a tiempo.'
+  },
+  contributor:{
+    name:'Contributor / Host — Base humana',
+    icon:'◎',
+    tasks:[
+      'Aparecer en contenido con autenticidad',
+      'Mostrar mis proyectos, ideas e historia con honestidad',
+      'Representar la cultura de CLH públicamente',
+      'Colaborar con los PODs donde se me invite',
+      'Aportar mi voz al ecosistema'
+    ],
+    pledge:'<strong>Me comprometo a</strong> aparecer con autenticidad y llevar la voz y la cultura de CLH al público.'
+  }
+};
+
+let selectedRole=null;
+
+function pickRole(role){
+  selectedRole=role;
+  document.querySelectorAll('.role-pick').forEach(r=>r.classList.remove('selected'));
+  document.querySelector(`.role-pick[data-role="${role}"]`).classList.add('selected');
+  updateOutput();
+}
+
+function updateOutput(){
+  const name=document.getElementById('userName').value.trim();
+  const output=document.getElementById('commitOutput');
+  if(!selectedRole||!name){
+    output.classList.remove('show');
+    return;
+  }
+  const data=roleData[selectedRole];
+  document.getElementById('outName').textContent=name;
+  document.getElementById('outRole').textContent=data.icon+'  '+data.name;
+  document.getElementById('pledgeText').innerHTML=data.pledge;
+
+  const taskList=document.getElementById('taskList');
+  taskList.innerHTML='';
+  data.tasks.forEach(t=>{
+    const div=document.createElement('div');
+    div.className='task-item';
+    div.innerHTML=`<div class="task-check">✓</div><div class="task-text">${t}</div>`;
+    taskList.appendChild(div);
+  });
+
+  output.classList.add('show');
+}
+
+function copyCommit(){
+  const name=document.getElementById('userName').value.trim();
+  if(!selectedRole||!name)return;
+  const data=roleData[selectedRole];
+  const tasksText=data.tasks.map(t=>'✓ '+t).join('\n');
+  const pledgeText=data.pledge.replace(/<[^>]+>/g,'');
+  const text=`CLH · CREATIVE OPERATING SYSTEM
+COMPROMISO FIRMADO
+
+${name}
+${data.icon}  ${data.name}
+
+MIS TAREAS / OWNERSHIP:
+${tasksText}
+
+${pledgeText}
+
+— Comunidad de Líderes Hispanoamericanos`;
+  navigator.clipboard.writeText(text).then(()=>showToast('Compromiso copiado'));
+}
+
+const ROLE_FORM_LABELS={
+  lead:'Creative Lead',
+  trend:'Trend Hunter',
+  editor:'Editor',
+  operator:'Content Operator',
+  contributor:'Contributor / Host'
+};
+
+function submitCommit(){
+  const name=document.getElementById('userName').value.trim();
+  if(!selectedRole||!name){
+    showToast('Completa nombre y rol primero');
+    return;
+  }
+  const data=roleData[selectedRole];
+  const roleLabel=ROLE_FORM_LABELS[selectedRole]||data.name;
+  const tasksText=data.tasks.map(t=>'✓ '+t).join('\n');
+  const pledgeText=data.pledge.replace(/<[^>]+>/g,'');
+
+  const baseUrl='https://docs.google.com/forms/d/e/1FAIpQLSee9RE_2jDXINXCGXI93VCcNt8-_v53hqD2o36c5GkDxpgQrQ/viewform';
+  const params=new URLSearchParams({
+    'usp':'pp_url',
+    'entry.663432736':name,
+    'entry.2100857082':roleLabel,
+    'entry.560954922':tasksText,
+    'entry.155000351':pledgeText
+  });
+
+  window.open(baseUrl+'?'+params.toString(),'_blank');
+  showToast('Abriendo formulario...');
+}
+
+function resetCommit(){
+  selectedRole=null;
+  document.querySelectorAll('.role-pick').forEach(r=>r.classList.remove('selected'));
+  document.getElementById('commitOutput').classList.remove('show');
+  window.scrollTo({top:document.querySelector('.role-picker').offsetTop-80,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
